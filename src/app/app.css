@@ -326,3 +326,17 @@ td {
 router-outlet {
     display: none;
 }
+
+/* Force placeholders inside widgets to inherit the dynamically assigned text color */
+.dropped-widget input::placeholder {
+    color: inherit !important;
+    opacity: 1 !important;
+    /* Prevents browsers from making your custom color look washed out */
+}
+
+/* Optional: If you want your text boxes to allow live typing on the canvas instead of just acting like a placeholder */
+.canvas-input-box {
+    background: transparent;
+    width: 100%;
+    height: 100%;
+}
