@@ -1,0 +1,328 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #f8f9fa;
+    box-sizing: border-box;
+}
+
+.app-container {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 260px;
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.sidebar h3,
+.canvas-header h3,
+.inspector-sidebar h3 {
+    margin: 0 0 15px 0;
+    color: #2d3748;
+    font-size: 1.1rem;
+}
+
+.widget-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.widget-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: grab;
+    font-size: 0.9rem;
+    color: #4a5568;
+    transition: all 0.2s;
+}
+
+.widget-item:hover {
+    background: #edf2f7;
+    border-color: #cbd5e0;
+}
+
+.widget-item .icon {
+    margin-right: 10px;
+}
+
+.canvas-container {
+    flex-grow: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    background-color: #f7fafc;
+}
+
+.canvas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.canvas {
+    flex-grow: 1;
+    background-color: #ffffff;
+    border: 2px dashed #cbd5e0;
+    border-radius: 10px;
+    position: relative;
+    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+    background-size: 20px 20px;
+    overflow: auto;
+}
+
+.placeholder {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #a0aec0;
+    font-size: 1rem;
+    text-align: center;
+    width: 70%;
+    pointer-events: none;
+}
+
+.dropped-widget {
+    position: absolute;
+    cursor: move;
+    padding: 6px;
+    border: 1px dashed transparent;
+    box-sizing: border-box;
+}
+
+.dropped-widget:hover {
+    border-color: #4299e1;
+}
+
+.dropped-widget.selected-active {
+    border-color: #3182ce !important;
+    background-color: rgba(235, 248, 255, 0.7);
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+}
+
+.widget-actions-overlay {
+    position: absolute;
+    top: -24px;
+    left: 0;
+    display: none;
+    gap: 4px;
+    z-index: 100;
+}
+
+.dropped-widget:hover .widget-actions-overlay,
+.dropped-widget.selected-active .widget-actions-overlay {
+    display: flex;
+}
+
+.widget-actions-overlay .badge {
+    background: #3182ce;
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+.widget-actions-overlay .del-btn {
+    background: #e53e3e;
+    border: none;
+    color: white;
+    font-size: 0.7rem;
+    padding: 0 4px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.resize-handle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: #3182ce;
+    right: 0;
+    bottom: 0;
+    cursor: se-resize;
+    z-index: 101;
+    display: none;
+}
+
+.dropped-widget:hover .resize-handle,
+.dropped-widget.selected-active .resize-handle {
+    display: block;
+}
+
+.inspector-sidebar {
+    width: 280px;
+    background-color: #ffffff;
+    border-left: 1px solid #e2e8f0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.inspector-sidebar .meta {
+    font-size: 0.8rem;
+    color: #718096;
+    margin: -5px 0 15px 0;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 15px;
+}
+
+.input-group label,
+.input-coords label,
+.style-tool-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.style-tool-label {
+    margin-top: 12px;
+    margin-bottom: 6px;
+}
+
+.input-group input,
+.input-group textarea,
+.input-coords input {
+    padding: 8px;
+    border: 1px solid #cbd5e0;
+    border-radius: 5px;
+    font-size: 0.85rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.input-coords-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #718096;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+.input-coords {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.format-btn-group {
+    display: flex;
+    background-color: #f1f5f9;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e0;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.format-btn-group button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #4a5568;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.format-btn-group button:hover {
+    background-color: #e2e8f0;
+}
+
+.format-btn-group button.active-mode {
+    background-color: #3182ce;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.font-decorations button {
+    font-size: 0.95rem;
+    font-family: 'Georgia', serif;
+}
+
+.color-picker-input {
+    padding: 2px !important;
+    height: 34px;
+    cursor: pointer;
+}
+
+.canvas-input-box {
+    border: 1px solid #cbd5e0 !important;
+    border-radius: 4px !important;
+}
+
+.inline-text-edit {
+    border: none;
+    background: transparent;
+    font-size: inherit;
+    font-family: inherit;
+    color: inherit;
+    width: 100%;
+    outline: none;
+}
+
+.btn {
+    background: #3182ce;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.table-widget,
+th,
+td {
+    border: 1px solid #cbd5e0;
+    border-collapse: collapse;
+    padding: 6px;
+    font-size: 0.85rem;
+}
+
+.export-btn {
+    background-color: #38a169;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.close-inspector {
+    background: #4a5568;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: auto;
+}
+
+router-outlet {
+    display: none;
+}
