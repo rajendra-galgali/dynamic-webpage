@@ -12,16 +12,59 @@ body {
     width: 100vw;
     height: 100vh;
     overflow: hidden;
+    box-sizing: border-box;
 }
 
 .sidebar {
-    width: 260px;
+    width: 280px;
     background-color: #ffffff;
     border-right: 1px solid #e2e8f0;
     padding: 20px;
     display: flex;
     flex-direction: column;
     z-index: 10;
+    flex-shrink: 0;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.canvas-container {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    background-color: #f7fafc;
+    overflow: hidden;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.canvas {
+    width: 100%;
+    flex-grow: 1;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: #edf2f7;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.inspector-sidebar {
+    width: 320px;
+    background-color: #ffffff;
+    border-left: 1px solid #e2e8f0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    flex-shrink: 0;
+    height: 100%;
+    box-sizing: border-box;
+    overflow-y: auto;
 }
 
 .sidebar h3,
@@ -49,6 +92,8 @@ body {
     font-size: 0.9rem;
     color: #4a5568;
     transition: all 0.2s;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
 .widget-item:hover {
@@ -58,14 +103,7 @@ body {
 
 .widget-item .icon {
     margin-right: 10px;
-}
-
-.canvas-container {
-    flex-grow: 1;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    background-color: #f7fafc;
+    pointer-events: none;
 }
 
 .canvas-header {
@@ -73,17 +111,6 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
-}
-
-.canvas {
-    flex-grow: 1;
-    background-color: #ffffff;
-    border: 2px dashed #cbd5e0;
-    border-radius: 10px;
-    position: relative;
-    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
-    background-size: 20px 20px;
-    overflow: auto;
 }
 
 .placeholder {
@@ -99,11 +126,12 @@ body {
 }
 
 .dropped-widget {
-    position: absolute;
+    position: absolute !important;
     cursor: move;
     padding: 6px;
     border: 1px dashed transparent;
     box-sizing: border-box;
+    display: inline-block;
 }
 
 .dropped-widget:hover {
@@ -163,16 +191,6 @@ body {
 .dropped-widget:hover .resize-handle,
 .dropped-widget.selected-active .resize-handle {
     display: block;
-}
-
-.inspector-sidebar {
-    width: 280px;
-    background-color: #ffffff;
-    border-left: 1px solid #e2e8f0;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    z-index: 10;
 }
 
 .inspector-sidebar .meta {
@@ -270,11 +288,6 @@ body {
     cursor: pointer;
 }
 
-.canvas-input-box {
-    border: 1px solid #cbd5e0 !important;
-    border-radius: 4px !important;
-}
-
 .inline-text-edit {
     border: none;
     background: transparent;
@@ -320,23 +333,96 @@ td {
     padding: 10px;
     border-radius: 6px;
     cursor: pointer;
-    margin-top: auto;
+    margin-top: 20px;
+    font-weight: 500;
 }
 
 router-outlet {
     display: none;
 }
 
-/* Force placeholders inside widgets to inherit the dynamically assigned text color */
 .dropped-widget input::placeholder {
     color: inherit !important;
     opacity: 1 !important;
-    /* Prevents browsers from making your custom color look washed out */
 }
 
-/* Optional: If you want your text boxes to allow live typing on the canvas instead of just acting like a placeholder */
 .canvas-input-box {
     background: transparent;
     width: 100%;
     height: 100%;
+    border: 1px solid #cbd5e0 !important;
+    border-radius: 4px !important;
+}
+
+.empty-inspector-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 60%;
+    color: #a0aec0;
+    padding: 20px;
+}
+
+.empty-inspector-state .empty-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: 0.7;
+}
+
+.empty-inspector-state p {
+    font-weight: 600;
+    color: #718096;
+    margin: 0 0 4px 0;
+}
+
+.empty-inspector-state span {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* ==========================================================================
+   ANGULAR CDK FREE-FORM OVERLAY INTERSECTION WORKAROUNDS
+   ========================================================================== */
+
+.cdk-drag-preview {
+    box-sizing: border-box;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.dropped-widget.cdk-drag-dragging {
+    position: absolute !important;
+    z-index: 9999 !important;
+    pointer-events: none !important;
+}
+
+body>.cdk-drag-preview.dropped-widget {
+    position: absolute !important;
+    display: inline-block !important;
+    pointer-events: none !important;
+}
+
+body>.cdk-drag-preview.dropped-widget h2,
+body>.cdk-drag-preview.dropped-widget p,
+body>.cdk-drag-preview.dropped-widget button,
+body>.cdk-drag-preview.dropped-widget input,
+body>.cdk-drag-preview.dropped-widget img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    margin: 0 !important;
+    -webkit-user-drag: none !important;
+}
+
+.cdk-drag-placeholder {
+    position: absolute !important;
+    opacity: 0 !important;
+    width: 0px !important;
+    height: 0px !important;
+    pointer-events: none !important;
+    display: none !important;
 }

@@ -5,7 +5,7 @@
     <div cdkDropList #sidebarList="cdkDropList" [cdkDropListData]="sidebarWidgets"
       [cdkDropListConnectedTo]="[canvasList]" class="widget-list">
 
-      <div class="widget-item" *ngFor="let widget of sidebarWidgets" cdkDrag>
+      <div class="widget-item" *ngFor="let widget of sidebarWidgets" cdkDrag [cdkDragData]="widget">
         <span class="icon">{{widget.icon}}</span> {{widget.label}}
       </div>
     </div>
@@ -17,8 +17,8 @@
       <button class="export-btn" (click)="exportToHTML()">📦 Export Webpage</button>
     </div>
 
-    <div cdkDropList #canvasList="cdkDropList" [cdkDropListData]="canvasWidgets" (cdkDropListDropped)="onDrop($event)"
-      class="canvas" (click)="clearSelection()" id="canvas-boundary">
+    <div cdkDropList #canvasList="cdkDropList" [cdkDropListData]="canvasWidgets" [cdkDropListSortingDisabled]="true"
+      (cdkDropListDropped)="onDrop($event)" class="canvas" (click)="clearSelection()" id="canvas-boundary">
 
       <div *ngIf="canvasWidgets.length === 0" class="placeholder">
         Drag items from the left tray and drop them inside this area. Click directly on the text to type and update the
@@ -31,41 +31,45 @@
         [style.left.px]="widget.x" [style.top.px]="widget.y" [style.width.px]="widget.width"
         [style.height.px]="widget.height">
 
+        <div *cdkDragPreview class="dropped-widget" [style.width.px]="widget.width" [style.height.px]="widget.height"
+          style="background-color: rgba(235, 248, 255, 0.85); border: 2px dashed #3182ce; box-sizing: border-box; position: absolute !important;">
+        </div>
+
         <div class="widget-actions-overlay">
           <span class="badge">Edit ⚙️</span>
           <button class="del-btn" (click)="deleteWidget(i, $event)">🗑️</button>
         </div>
-
         <div class="resize-handle" (mousedown)="startResize(widget, $event)"></div>
 
         <ng-container [ngSwitch]="widget.type">
 
           <h2 *ngSwitchCase="'header'" contenteditable="true" (input)="updateWidgetText(widget, $event)"
-            [style]="getWidgetInlineStyles(widget)">{{widget.content}}</h2>
+            [ngStyle]="getWidgetStyleMap(widget)">{{widget.content}}</h2>
 
           <p *ngSwitchCase="'paragraph'" contenteditable="true" (input)="updateWidgetText(widget, $event)"
-            [style]="getWidgetInlineStyles(widget)"></p>
+            [ngStyle]="getWidgetStyleMap(widget)">{{widget.content}}</p>
 
           <input *ngSwitchCase="'textbox'" type="text" [placeholder]="widget.content"
-            [style]="getWidgetInlineStyles(widget)" class="canvas-input-box" readonly>
+            [ngStyle]="getWidgetStyleMap(widget)" class="canvas-input-box" readonly>
 
-          <label *ngSwitchCase="'checkbox'" [style]="getWidgetInlineStyles(widget)"
+          <label *ngSwitchCase="'checkbox'" [ngStyle]="getWidgetStyleMap(widget)"
             style="display:flex; align-items:center; gap:8px;">
             <input type="checkbox">
             <span contenteditable="true" (input)="updateWidgetText(widget, $event)">{{widget.content}}</span>
           </label>
 
-          <label *ngSwitchCase="'radio'" [style]="getWidgetInlineStyles(widget)"
+          <label *ngSwitchCase="'radio'" [ngStyle]="getWidgetStyleMap(widget)"
             style="display:flex; align-items:center; gap:8px;">
             <input type="radio">
             <span contenteditable="true" (input)="updateWidgetText(widget, $event)">{{widget.content}}</span>
           </label>
 
           <button *ngSwitchCase="'button'" contenteditable="true" (input)="updateWidgetText(widget, $event)" class="btn"
-            [style]="getWidgetInlineStyles(widget)">{{widget.content}}</button>
+            [ngStyle]="getWidgetStyleMap(widget)">{{widget.content}}</button>
 
-          <img *ngSwitchCase="'image'" [src]="widget.content" style="width:100%; height:100%; object-fit:fill;">
-          <video *ngSwitchCase="'video'" style="width:100%; height:100%;" controls>
+          <img *ngSwitchCase="'image'" [src]="widget.content" draggable="false"
+            style="width:100%; height:100%; object-fit:fill; pointer-events: none;">
+          <video *ngSwitchCase="'video'" style="width:100%; height:100%; pointer-events: none;" controls>
             <source [src]="widget.content" type="video/mp4">
           </video>
           <hr *ngSwitchCase="'line'" class="line-widget" style="width:100%; margin:0;">
@@ -85,77 +89,89 @@
     </div>
   </div>
 
-  <div class="inspector-sidebar" *ngIf="selectedWidget">
+  <div class="inspector-sidebar">
     <h3>Widget Settings</h3>
-    <p class="meta">Element: <strong>{{selectedWidget.type | uppercase}}</strong></p>
 
-    <div class="input-group" *ngIf="selectedWidget.type !== 'table' && selectedWidget.type !== 'line'">
-      <label>Content Text / Source Link:</label>
-      <textarea *ngIf="selectedWidget.type === 'paragraph'; else defaultInput" [(ngModel)]="selectedWidget.content"
-        rows="3"></textarea>
-      <ng-template #defaultInput>
-        <input type="text" [(ngModel)]="selectedWidget.content">
-      </ng-template>
-    </div>
+    <ng-container *ngIf="selectedWidget; else noSelectionTemplate">
+      <p class="meta">Element: <strong>{{selectedWidget.type | uppercase}}</strong></p>
 
-    <ng-container
-      *ngIf="selectedWidget.type !== 'image' && selectedWidget.type !== 'video' && selectedWidget.type !== 'table' && selectedWidget.type !== 'line'">
-      <div class="input-coords-title">Typography & Layout Styles:</div>
+      <div class="input-group" *ngIf="selectedWidget.type !== 'table' && selectedWidget.type !== 'line'">
+        <label>Content Text / Source Link:</label>
+        <textarea *ngIf="selectedWidget.type === 'paragraph'; else defaultInput" [(ngModel)]="selectedWidget.content"
+          rows="3"></textarea>
+        <ng-template #defaultInput>
+          <input type="text" [(ngModel)]="selectedWidget.content">
+        </ng-template>
+      </div>
+
+      <ng-container
+        *ngIf="selectedWidget.type !== 'image' && selectedWidget.type !== 'video' && selectedWidget.type !== 'table' && selectedWidget.type !== 'line'">
+        <div class="input-coords-title">Typography & Layout Styles:</div>
+
+        <div class="input-coords">
+          <div>
+            <label>Size (px)</label>
+            <input type="number" [(ngModel)]="selectedWidget.fontSize">
+          </div>
+          <div>
+            <label>Text Color</label>
+            <input type="color" [(ngModel)]="selectedWidget.textColor" (input)="0" class="color-picker-input">
+          </div>
+        </div>
+
+        <div class="style-tool-label">Text Alignment:</div>
+        <div class="format-btn-group">
+          <button [class.active-mode]="selectedWidget.textAlign === 'left'"
+            (click)="selectedWidget.textAlign = 'left'">🎚️ Left</button>
+          <button [class.active-mode]="selectedWidget.textAlign === 'center'"
+            (click)="selectedWidget.textAlign = 'center'">🎛️ Center</button>
+          <button [class.active-mode]="selectedWidget.textAlign === 'right'"
+            (click)="selectedWidget.textAlign = 'right'">🎚️ Right</button>
+        </div>
+
+        <div class="style-tool-label">Text Formatting Effects:</div>
+        <div class="format-btn-group font-decorations">
+          <button [class.active-mode]="selectedWidget.isBold" (click)="toggleFormat('bold')"><strong>B</strong></button>
+          <button [class.active-mode]="selectedWidget.isItalic" (click)="toggleFormat('italic')"><em>I</em></button>
+          <button [class.active-mode]="selectedWidget.isUnderline" (click)="toggleFormat('underline')"><u>U</u></button>
+          <button [class.active-mode]="selectedWidget.isStrikethrough"
+            (click)="toggleFormat('strike')"><s>S</s></button>
+        </div>
+      </ng-container>
+
+      <div class="input-coords-title">Position Layout Configuration:</div>
+      <div class="input-coords">
+        <div>
+          <label>Left (X px)</label>
+          <input type="number" [(ngModel)]="selectedWidget.x">
+        </div>
+        <div>
+          <label>Top (Y px)</label>
+          <input type="number" [(ngModel)]="selectedWidget.y">
+        </div>
+      </div>
 
       <div class="input-coords">
         <div>
-          <label>Size (px)</label>
-          <input type="number" [(ngModel)]="selectedWidget.fontSize">
+          <label>Width (px)</label>
+          <input type="number" [(ngModel)]="selectedWidget.width">
         </div>
         <div>
-          <label>Text Color</label>
-          <input type="color" [(ngModel)]="selectedWidget.textColor" class="color-picker-input">
+          <label>Height (px)</label>
+          <input type="number" [(ngModel)]="selectedWidget.height">
         </div>
       </div>
 
-      <div class="style-tool-label">Text Alignment:</div>
-      <div class="format-btn-group">
-        <button [class.active-mode]="selectedWidget.textAlign === 'left'"
-          (click)="selectedWidget.textAlign = 'left'">🎚️ Left</button>
-        <button [class.active-mode]="selectedWidget.textAlign === 'center'"
-          (click)="selectedWidget.textAlign = 'center'">🎛️ Center</button>
-        <button [class.active-mode]="selectedWidget.textAlign === 'right'"
-          (click)="selectedWidget.textAlign = 'right'">🎚️ Right</button>
-      </div>
-
-      <div class="style-tool-label">Text Formatting Effects:</div>
-      <div class="format-btn-group font-decorations">
-        <button [class.active-mode]="selectedWidget.isBold" (click)="toggleFormat('bold')"><strong>B</strong></button>
-        <button [class.active-mode]="selectedWidget.isItalic" (click)="toggleFormat('italic')"><em>I</em></button>
-        <button [class.active-mode]="selectedWidget.isUnderline" (click)="toggleFormat('underline')"><u>U</u></button>
-        <button [class.active-mode]="selectedWidget.isStrikethrough" (click)="toggleFormat('strike')"><s>S</s></button>
-      </div>
+      <button class="close-inspector" (click)="clearSelection()">Clear Selection ✕</button>
     </ng-container>
 
-    <div class="input-coords-title">Position Layout Configuration:</div>
-    <div class="input-coords">
-      <div>
-        <label>Left (X px)</label>
-        <input type="number" [(ngModel)]="selectedWidget.x">
+    <ng-template #noSelectionTemplate>
+      <div class="empty-inspector-state">
+        <div class="empty-icon">🎯</div>
+        <p>No element selected</p>
+        <span>Click any widget on your canvas to configure its design settings.</span>
       </div>
-      <div>
-        <label>Top (Y px)</label>
-        <input type="number" [(ngModel)]="selectedWidget.y">
-      </div>
-    </div>
-
-    <div class="input-coords">
-      <div>
-        <label>Width (px)</label>
-        <input type="number" [(ngModel)]="selectedWidget.width">
-      </div>
-      <div>
-        <label>Height (px)</label>
-        <input type="number" [(ngModel)]="selectedWidget.height">
-      </div>
-    </div>
-
-    <button class="close-inspector" (click)="clearSelection()">Done Saving ✓</button>
+    </ng-template>
   </div>
 
 </div>
